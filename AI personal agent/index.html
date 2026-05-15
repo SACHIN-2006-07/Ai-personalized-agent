@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARIA — AI Personal Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-mark">
+          <span class="logo-ring"></span>
+          <span class="logo-dot"></span>
+        </div>
+        <span class="logo-text">ARIA</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9H15M3 4H15M3 14H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-panel="chat" title="Chat">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6l-4 4V5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>Chat</span>
+      </button>
+      <button class="nav-item" data-panel="tasks" title="Tasks">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Tasks</span>
+      </button>
+      <button class="nav-item" data-panel="notes" title="Notes">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Notes</span>
+      </button>
+      <button class="nav-item" data-panel="schedule" title="Schedule">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 2v4M14 2v4M2 9h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button class="nav-item" data-panel="weather" title="Weather">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M17.657 15.657A8 8 0 016.343 4.343" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 3a7 7 0 100 14A7 7 0 0010 3z" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Weather</span>
+      </button>
+      <button class="nav-item" data-panel="settings" title="Settings">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span class="status-text">ARIA Online</span>
+      </div>
+      <div class="session-info" id="sessionInfo">Session: 0 msgs</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb" id="breadcrumb">
+          <span class="bc-root">ARIA</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span class="bc-page" id="bcPage">Chat</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="greeting-badge" id="greetingBadge">
+          <span class="greeting-time" id="greetingTime"></span>
+          <span class="greeting-name" id="greetingName">Hello!</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-display" id="clockDisplay"></div>
+        <div class="date-display" id="dateDisplay"></div>
+      </div>
+    </header>
+
+    <!-- Panels -->
+    <div class="panels-container">
+
+      <!-- CHAT PANEL -->
+      <section class="panel active" id="panel-chat">
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-welcome">
+              <div class="welcome-orb">
+                <div class="orb-ring r1"></div>
+                <div class="orb-ring r2"></div>
+                <div class="orb-ring r3"></div>
+                <span class="orb-icon">✦</span>
+              </div>
+              <h2 class="welcome-title">I'm ARIA</h2>
+              <p class="welcome-subtitle">Your Adaptive & Responsive Intelligent Assistant</p>
+              <div class="quick-actions">
+                <button class="quick-btn" data-prompt="What can you help me with today?">Explore Capabilities</button>
+                <button class="quick-btn" data-prompt="Give me a productivity tip for today">Productivity Tip</button>
+                <button class="quick-btn" data-prompt="Help me brainstorm ideas for a creative project">Brainstorm Ideas</button>
+                <button class="quick-btn" data-prompt="Tell me something interesting I might not know">Surprise Me</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="input-toolbar">
+              <button class="tool-btn" id="voiceBtn" title="Voice Input">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M2 8a6 6 0 0012 0M8 14v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </button>
+              <button class="tool-btn" id="clearBtn" title="Clear Chat">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1M6 7v5M10 7v5M3 4l1 9a1 1 0 001 1h6a1 1 0 001-1l1-9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="model-badge">claude-sonnet-4</div>
+            </div>
+            <div class="input-wrapper">
+              <textarea
+                id="chatInput"
+                placeholder="Ask ARIA anything…"
+                rows="1"
+                maxlength="4000"
+              ></textarea>
+              <button class="send-btn" id="sendBtn">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M16 2L2 7l6 2 2 7 6-14z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="input-footer">
+              <span class="char-count" id="charCount">0 / 4000</span>
+              <span class="input-hint">⇧ Enter for new line · Enter to send</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS PANEL -->
+      <section class="panel" id="panel-tasks">
+        <div class="panel-header">
+          <h2 class="panel-title">Task Manager</h2>
+          <button class="add-btn" id="addTaskBtn">+ Add Task</button>
+        </div>
+        <div class="task-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="done">Done</button>
+          <button class="filter-btn" data-filter="high">High Priority</button>
+        </div>
+        <div class="task-stats" id="taskStats">
+          <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total</span></div>
+          <div class="stat-item"><span class="stat-num" id="statPending">0</span><span class="stat-label">Pending</span></div>
+          <div class="stat-item"><span class="stat-num" id="statDone">0</span><span class="stat-label">Done</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div></div>
+        </div>
+        <div class="task-list" id="taskList">
+          <div class="empty-state">No tasks yet. Add one above!</div>
+        </div>
+
+        <!-- Task Modal -->
+        <div class="modal-overlay" id="taskModal" style="display:none">
+          <div class="modal">
+            <h3 class="modal-title" id="modalTitle">New Task</h3>
+            <div class="form-group">
+              <label>Title</label>
+              <input type="text" id="taskTitle" placeholder="Task title…" />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="taskDesc" placeholder="Details…" rows="2"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Priority</label>
+                <select id="taskPriority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="taskDue" />
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn-secondary" id="cancelTask">Cancel</button>
+              <button class="btn-primary" id="saveTask">Save Task</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTES PANEL -->
+      <section class="panel" id="panel-notes">
+        <div class="panel-header">
+          <h2 class="panel-title">Smart Notes</h2>
+          <button class="add-btn" id="addNoteBtn">+ New Note</button>
+        </div>
+        <div class="notes-layout">
+          <div class="notes-list" id="notesList">
+            <div class="empty-state">No notes yet. Create one!</div>
+          </div>
+          <div class="note-editor" id="noteEditor" style="display:none">
+            <div class="note-editor-header">
+              <input type="text" id="noteTitle" placeholder="Note title…" class="note-title-input" />
+              <div class="note-editor-actions">
+                <button class="tool-btn" id="aiSummarizeBtn" title="AI Summarize">✦ Summarize</button>
+                <button class="tool-btn" id="deleteNoteBtn" title="Delete">🗑</button>
+              </div>
+            </div>
+            <textarea id="noteContent" placeholder="Start writing your note…" class="note-textarea"></textarea>
+            <div class="note-footer">
+              <span id="noteWordCount">0 words</span>
+              <button class="btn-primary sm" id="saveNoteBtn">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDULE PANEL -->
+      <section class="panel" id="panel-schedule">
+        <div class="panel-header">
+          <h2 class="panel-title">Schedule</h2>
+          <button class="add-btn" id="addEventBtn">+ Add Event</button>
+        </div>
+        <div class="schedule-layout">
+          <div class="mini-cal" id="miniCal"></div>
+          <div class="events-for-day">
+            <h3 class="events-date-label" id="eventsDateLabel">Today's Events</h3>
+            <div class="events-list" id="eventsList">
+              <div class="empty-state">No events scheduled.</div>
+            </div>
+          </div>
+        </div>
+        <!-- Event Modal -->
+        <div class="modal-overlay" id="eventModal" style="display:none">
+          <div class="modal">
+            <h3 class="modal-title">New Event</h3>
+            <div class="form-group">
+              <label>Title</label>
+              <input type="text" id="eventTitle" placeholder="Event name…" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="eventDate" />
+              </div>
+              <div class="form-group">
+                <label>Time</label>
+                <input type="time" id="eventTime" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Color Tag</label>
+              <div class="color-picker" id="colorPicker">
+                <span class="color-dot selected" style="background:#6EE7B7" data-color="#6EE7B7"></span>
+                <span class="color-dot" style="background:#93C5FD" data-color="#93C5FD"></span>
+                <span class="color-dot" style="background:#FCA5A5" data-color="#FCA5A5"></span>
+                <span class="color-dot" style="background:#FCD34D" data-color="#FCD34D"></span>
+                <span class="color-dot" style="background:#C4B5FD" data-color="#C4B5FD"></span>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn-secondary" id="cancelEvent">Cancel</button>
+              <button class="btn-primary" id="saveEvent">Save Event</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEATHER PANEL -->
+      <section class="panel" id="panel-weather">
+        <div class="panel-header">
+          <h2 class="panel-title">Weather & Environment</h2>
+        </div>
+        <div class="weather-container" id="weatherContainer">
+          <div class="weather-search">
+            <input type="text" id="weatherCity" placeholder="Enter city name…" />
+            <button class="btn-primary" id="getWeatherBtn">Get Weather</button>
+          </div>
+          <div class="weather-card-area" id="weatherCardArea">
+            <div class="empty-state">Enter a city to see weather info.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS PANEL -->
+      <section class="panel" id="panel-settings">
+        <div class="panel-header">
+          <h2 class="panel-title">Settings</h2>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3 class="settings-section-title">Profile</h3>
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" id="userName" placeholder="Enter your name…" />
+            </div>
+            <div class="form-group">
+              <label>Preferred Greeting</label>
+              <select id="userGreeting">
+                <option value="Hello">Hello</option>
+                <option value="Hey">Hey</option>
+                <option value="Good to see you">Good to see you</option>
+                <option value="Welcome back">Welcome back</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3 class="settings-section-title">ARIA Personality</h3>
+            <div class="form-group">
+              <label>Assistant Tone</label>
+              <select id="ariaTone">
+                <option value="professional">Professional & Precise</option>
+                <option value="friendly" selected>Friendly & Warm</option>
+                <option value="concise">Concise & Direct</option>
+                <option value="creative">Creative & Playful</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Response Language</label>
+              <select id="ariaLang">
+                <option value="English">English</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Spanish">Spanish</option>
+                <option value="French">French</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3 class="settings-section-title">Appearance</h3>
+            <div class="theme-selector" id="themeSelector">
+              <button class="theme-opt active" data-theme="dark">Dark</button>
+              <button class="theme-opt" data-theme="midnight">Midnight</button>
+              <button class="theme-opt" data-theme="aurora">Aurora</button>
+            </div>
+            <div class="form-group" style="margin-top:1rem">
+              <label>Accent Color</label>
+              <div class="color-picker" id="accentPicker">
+                <span class="color-dot selected" style="background:#6EE7B7" data-accent="emerald"></span>
+                <span class="color-dot" style="background:#818CF8" data-accent="violet"></span>
+                <span class="color-dot" style="background:#F472B6" data-accent="rose"></span>
+                <span class="color-dot" style="background:#38BDF8" data-accent="sky"></span>
+                <span class="color-dot" style="background:#FB923C" data-accent="amber"></span>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3 class="settings-section-title">Data</h3>
+            <button class="btn-secondary" id="exportData">Export All Data</button>
+            <button class="btn-danger" id="clearAllData" style="margin-top:.5rem">Clear All Data</button>
+          </div>
+        </div>
+        <div class="settings-save">
+          <button class="btn-primary" id="saveSettings">Save Settings</button>
+          <span class="save-confirm" id="saveConfirm"></span>
+        </div>
+      </section>
+
+    </div><!-- end panels-container -->
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="particles.js"></script>
+  <script src="clock.js"></script>
+  <script src="chat.js"></script>
+  <script src="tasks.js"></script>
+  <script src="notes.js"></script>
+  <script src="schedule.js"></script>
+  <script src="weather.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
